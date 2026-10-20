@@ -580,7 +580,7 @@ button.primary {
   border-radius: 0;
 }
 .region-ground { border-radius: 0; }
-.region-ground[data-shape="round"] { border-radius: 6%; }
+.region-ground[data-shape="round"] { border-radius: 0; }
 .region-ground[data-shape="circle"] { border-radius: 50%; }
 .region-ground[data-shape="rule"] { background: var(--slide-muted); border-radius: 0; }
 .region[data-size="true"] .slide-title {
@@ -782,6 +782,11 @@ button.primary {
 }
 .region-ground[data-faint="true"][data-tone="highlight"] {
   background: color-mix(in srgb, var(--highlight) 22%, var(--slide-surface));
+}
+.region[data-tone="azure"],
+.region[data-tone="azure"][data-table="comparison"] {
+  background: #A02B93;
+  color: var(--slide-bg);
 }
 .region[data-ink="inverse"],
 .region[data-ink="accent"],

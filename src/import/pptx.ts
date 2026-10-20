@@ -2,7 +2,7 @@ import JSZip from "jszip";
 import YAML from "js-yaml";
 
 type Tone = "accent" | "highlight" | "muted" | "inverse";
-type Panel = "inverse" | "accent" | "highlight" | "deep" | "wash" | "band";
+type Panel = "inverse" | "accent" | "highlight" | "deep" | "wash" | "band" | "azure";
 type Run = { text: string; bold?: boolean; italic?: boolean; tone?: Tone; size?: number };
 type Paragraph = {
   text: string;
@@ -24,6 +24,7 @@ type Box = {
   ground?: boolean;
   shape?: "round" | "circle" | "rule";
   faint?: boolean;
+  corner?: number;
   size?: number;
   ink?: "inverse" | "accent" | "highlight" | "deep";
   anchor?: "middle";
@@ -135,6 +136,7 @@ function slideFromXml(xml: string, notes: string, number: number, size: { cx: nu
       tone: ground.tone,
       ground: true,
       ...(ground.faint ? { faint: true } : {}),
+      ...(ground.corner ? { corner: ground.corner } : {}),
       ...(ground.shape ? { shape: ground.shape } : {}),
     };
   });
@@ -237,9 +239,22 @@ function readGrounds(xml: string, size: { cx: number; cy: number }): Box[] {
     const box = shapeBox(shape, size);
     if (!box) continue;
     const shapeName = shapeKind(props);
-    panels.push({ ...box, tone, ...(alpha < 30000 ? { faint: true } : {}), ...(shapeName ? { shape: shapeName } : {}) });
+    const corner = shapeName === "round" ? roundCorner(props) : undefined;
+    panels.push({
+      ...box,
+      tone,
+      ...(alpha < 30000 ? { faint: true } : {}),
+      ...(shapeName ? { shape: shapeName } : {}),
+      ...(corner ? { corner } : {}),
+    });
   }
   return panels;
+}
+
+function roundCorner(props: string): number {
+  const adj = Number(/name="adj" fmla="val (\d+)"/.exec(props)?.[1] ?? 16667);
+  const percent = Math.round((Number.isFinite(adj) && adj > 0 ? adj : 16667) / 10) / 100;
+  return Math.min(50, Math.max(0.5, percent));
 }
 
 function shapeKind(props: string): "round" | "circle" | undefined {
@@ -253,7 +268,7 @@ function coveringInk(text: Box, grounds: Box[]): Box["ink"] {
   const hits = grounds.filter((ground) => ground.tone && !ground.faint && covers(text, ground));
   hits.sort((left, right) => left.w * left.h - right.w * right.h);
   const tone = hits[0]?.tone;
-  if (!tone || tone === "wash" || tone === "band") return undefined;
+  if (tone !== "inverse" && tone !== "accent" && tone !== "highlight" && tone !== "deep") return undefined;
   return tone;
 }
 
@@ -305,6 +320,8 @@ function panelTone(hex: string): Panel | null {
       return "accent";
     case "E97132":
       return "highlight";
+    case "A02B93":
+      return "azure";
     case "DDEFFA":
       return "wash";
     case "F4F6F8":

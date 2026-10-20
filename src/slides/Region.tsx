@@ -53,6 +53,10 @@ export function Region({
     if (!frame || !fit) return;
 
     const apply = () => {
+      if (box.shape === "round" && box.corner) {
+        const radius = Math.min(frame.clientWidth, frame.clientHeight) * (box.corner / 100);
+        frame.style.borderRadius = `${radius}px`;
+      }
       const padOf = () => {
         const style = getComputedStyle(fit);
         return (Number.parseFloat(style.paddingTop) || 0) + (Number.parseFloat(style.paddingBottom) || 0);
@@ -119,6 +123,7 @@ export function Region({
         width: `${box.w}%`,
         height: `${box.h}%`,
         ...(box.size ? { ["--source-size" as string]: `${box.size}px` } : {}),
+        ...(box.corner ? { ["--corner" as string]: String(box.corner) } : {}),
       }}
       data-size={box.size ? "true" : undefined}
     >

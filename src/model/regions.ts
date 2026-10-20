@@ -4,13 +4,15 @@ export type RegionBox = {
   y: number;
   w: number;
   h: number;
-  tone?: "inverse" | "accent" | "highlight" | "deep" | "wash" | "band";
+  tone?: "inverse" | "accent" | "highlight" | "deep" | "wash" | "band" | "azure";
   /** A fill drawn behind other regions. It may overlap them. */
   ground?: boolean;
   /** Corner of a ground. Omitted means square. */
   shape?: "round" | "circle" | "rule";
   /** A translucent fill. The solid shapes on top of it stay the mark. */
   faint?: boolean;
+  /** Corner radius as a percent of the shorter side. From the source round rectangle. */
+  corner?: number;
   /** Type color for text that sits on a ground. The region itself stays clear. */
   ink?: "inverse" | "accent" | "highlight" | "deep";
   anchor?: "middle";
