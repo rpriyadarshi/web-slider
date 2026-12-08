@@ -14,11 +14,11 @@ export async function loadBrandMark(src: string): Promise<RasterImage | null> {
     if (!message.includes("Only PNG and JPEG")) throw error;
   }
   if (typeof document === "undefined") return null;
-  const bytes = await drawSvgToPng(url);
-  return { bytes, mime: "image/png", width: 128, height: 128 };
+  return drawSvgToPng(url);
 }
 
-async function drawSvgToPng(src: string): Promise<Uint8Array> {
+/** A mark keeps its own aspect: 128 px tall, as wide as the drawing needs. */
+async function drawSvgToPng(src: string): Promise<RasterImage> {
   const image = new Image();
   image.src = src;
   try {
@@ -26,15 +26,18 @@ async function drawSvgToPng(src: string): Promise<Uint8Array> {
   } catch {
     throw new Error("The brand mark could not be drawn.");
   }
+  const aspect = image.naturalWidth > 0 && image.naturalHeight > 0 ? image.naturalWidth / image.naturalHeight : 1;
+  const height = 128;
+  const width = Math.max(1, Math.min(2048, Math.round(height * aspect)));
   const canvas = document.createElement("canvas");
-  canvas.width = 128;
-  canvas.height = 128;
+  canvas.width = width;
+  canvas.height = height;
   const context = canvas.getContext("2d");
   if (!context) throw new Error("The brand mark could not be drawn.");
-  context.drawImage(image, 0, 0, 128, 128);
+  context.drawImage(image, 0, 0, width, height);
   const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob((value) => resolve(value), "image/png"));
   if (!blob) throw new Error("The brand mark could not be drawn.");
-  return new Uint8Array(await blob.arrayBuffer());
+  return { bytes: new Uint8Array(await blob.arrayBuffer()), mime: "image/png", width, height };
 }
 
 /** The raster check PDF, Word, and PowerPoint use. Packing a talk uses this same function. */

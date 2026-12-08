@@ -134,9 +134,10 @@ async function paintSlide(
     const mark = await loadBrandMark(isDarkHex(theme.background) ? brand.markDark : brand.markLight);
     if (mark) {
       const image = mark.mime === "image/png" ? await pdf.embedPng(mark.bytes) : await pdf.embedJpg(mark.bytes);
-      const markSize = theme.type.mark * scale;
-      page.drawImage(image, { x: footerX, y: 8, width: markSize, height: markSize });
-      footerX += markSize + 4;
+      const markHeight = theme.type.mark * scale;
+      const markWidth = markHeight * (mark.width / mark.height);
+      page.drawImage(image, { x: footerX, y: 8, width: markWidth, height: markHeight });
+      footerX += markWidth + 4;
     }
     page.drawText(brand.wordmark, { x: footerX, y: 12, size: theme.type.wordmark, font: body, color: colors.text });
     footerX += body.widthOfTextAtSize(brand.wordmark, theme.type.wordmark);

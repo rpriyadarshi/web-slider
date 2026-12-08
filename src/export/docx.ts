@@ -67,7 +67,7 @@ async function sectionForSlide(deck: Deck, slide: Slide, session: DeckSession, h
                 new ImageRun({
                   type: mark.mime === "image/png" ? "png" : "jpg",
                   data: mark.bytes,
-                  transformation: { width: theme.type.mark, height: theme.type.mark },
+                  transformation: { width: theme.type.mark * (mark.width / mark.height), height: theme.type.mark },
                 }),
               ]
             : []),

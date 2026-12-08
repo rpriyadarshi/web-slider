@@ -172,8 +172,9 @@ async function addSlide(pptx: PptxGenJS, deck: Deck, slide: Slide, session: Deck
     let x = 0.4;
     if (mark) {
       const markInches = theme.type.mark / 96;
-      page.addImage({ data: toPptxData(mark.bytes, mark.mime), x, y: HEIGHT - markInches - 0.08, w: markInches, h: markInches });
-      x += markInches + 0.08;
+      const markWidthInches = markInches * (mark.width / mark.height);
+      page.addImage({ data: toPptxData(mark.bytes, mark.mime), x, y: HEIGHT - markInches - 0.08, w: markWidthInches, h: markInches });
+      x += markWidthInches + 0.08;
     }
     page.addText(
       [

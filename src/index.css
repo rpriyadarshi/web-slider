@@ -1028,7 +1028,7 @@ button.primary {
   min-width: 0;
 }
 
-.slide-footer .lockup img { width: calc(var(--type-mark) * var(--region-scale, 1)); height: calc(var(--type-mark) * var(--region-scale, 1)); }
+.slide-footer .lockup img { width: auto; height: calc(var(--type-mark) * var(--region-scale, 1)); }
 .slide-footer .wordmark {
   font-family: var(--slide-body), sans-serif;
   font-size: calc(var(--type-wordmark) * var(--region-scale, 1));
@@ -1468,7 +1468,7 @@ textarea { flex: 1; resize: none; min-height: 0; }
   gap: 10px;
 }
 
-.lockup img { width: 28px; height: 28px; display: block; }
+.lockup img { width: auto; height: 28px; display: block; }
 
 .wordmark {
   font-weight: 600;
